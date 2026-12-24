@@ -43,6 +43,17 @@ function setMetaContent(html, matchAttr, content) {
   return html.replace(re, (_match, open, close) => `${open}${escapeHtml(content)}${close}`);
 }
 
+// Point the page's "official address" tags at the page itself. index.html carries the
+// homepage's address, and every page starts as a copy of it, so this has to REPLACE the tag.
+// Adding a second one leaves the page telling Google that it is really the homepage.
+function setPageUrl(html, routePath) {
+  const url = `${SITE}/${routePath}`;
+  return setMetaContent(html, 'property="og:url"', url).replace(
+    /<link rel="canonical"[^>]*>/,
+    () => `<link rel="canonical" href="${url}" />`
+  );
+}
+
 function insertBeforeHeadClose(html, snippet) {
   return html.replace('</head>', `  ${snippet}\n</head>`);
 }
@@ -53,6 +64,14 @@ function escapeHtml(str) {
 
 function writeRoute(routePath, html) {
   // routePath e.g. "articles/some-slug" -> dist/articles/some-slug.html
+  html = setPageUrl(html, routePath);
+
+  // Stop the build rather than publish a page with a missing, wrong or duplicate address.
+  const addresses = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+  if (addresses.length !== 1 || addresses[0] !== `${SITE}/${routePath}`) {
+    throw new Error(`${routePath}: expected one canonical tag for this page, found: ${addresses.join(', ') || 'none'}`);
+  }
+
   const outPath = path.join(distDir, `${routePath}.html`);
   mkdirSync(path.dirname(outPath), { recursive: true });
   writeFileSync(outPath, html);
@@ -70,7 +89,6 @@ for (const article of latestContent) {
   html = insertBeforeHeadClose(
     html,
     `<meta name="keywords" content="${escapeHtml(article.keywords.join(', '))}" />\n` +
-      `  <link rel="canonical" href="${SITE}/articles/${article.slug}" />\n` +
       `  <script type="application/ld+json">${JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Article',
@@ -118,8 +136,7 @@ for (const guide of finishedGuides) {
   html = setMetaContent(html, 'property="og:description"', guide.metaDescription);
   html = insertBeforeHeadClose(
     html,
-    `<link rel="canonical" href="${SITE}/financial-literacy/${guide.slug}" />\n` +
-      `  <script type="application/ld+json">${JSON.stringify({
+    `<script type="application/ld+json">${JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'TechArticle',
         headline: guide.title,

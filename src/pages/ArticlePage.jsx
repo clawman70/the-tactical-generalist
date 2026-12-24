@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { latestContent, pillarStyles, getRecentSlugs } from '../data/content';
+import { formatDate } from '../utils/formatDate';
 
 const SUBSTACK_SUBSCRIBE_URL = 'https://thetacticalgeneralist.substack.com/subscribe';
 
@@ -40,16 +41,13 @@ function ArticlePage() {
   }
 
   const style = pillarStyles[article.pillar];
-  const formattedDate = new Date(article.date).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const formattedDate = formatDate(article.date);
 
   return (
     <>
       <Helmet>
-        <title>{article.title} | The Tactical Generalist</title>
+        {/* One text string, not {value} plus text: React 19 blanks a title made of several pieces. */}
+        <title>{`${article.title} | The Tactical Generalist`}</title>
         <meta name="description" content={article.metaDescription} />
         <meta name="keywords" content={article.keywords.join(', ')} />
         <meta property="og:title" content={article.title} />

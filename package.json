@@ -9,7 +9,7 @@
     "build": "vite build",
     "postbuild": "node scripts/prerender-meta.mjs",
     "lint": "eslint .",
-    "test": "node --test scripts/sync-articles.test.mjs",
+    "test": "node --test scripts/*.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

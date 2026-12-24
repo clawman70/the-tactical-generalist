@@ -30,6 +30,7 @@ function ArticlesPage() {
       <Helmet>
         <title>All Articles | The Tactical Generalist</title>
         <meta name="description" content="Browse all articles from The Tactical Generalist — life lessons and observations on finance, career, life skills, mindset, and everything in between." />
+        <link rel="canonical" href="https://tacticalgeneralist.com/articles" />
       </Helmet>
 
       <div className="bg-warm-white min-h-screen">

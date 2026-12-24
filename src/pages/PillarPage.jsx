@@ -19,8 +19,10 @@ function PillarPage({ pillar }) {
   return (
     <>
       <Helmet>
-        <title>{style.label} Articles | The Tactical Generalist</title>
+        {/* One text string, not {value} plus text: React 19 blanks a title made of several pieces. */}
+        <title>{`${style.label} Articles | The Tactical Generalist`}</title>
         <meta name="description" content={description} />
+        <link rel="canonical" href={`https://tacticalgeneralist.com/articles/${pillar}`} />
       </Helmet>
 
       <div className="bg-warm-white min-h-screen">

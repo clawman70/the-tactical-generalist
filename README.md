@@ -21,7 +21,7 @@ npm install
 npm run dev     # Start dev server (localhost:5173)
 npm run build   # Build for production (output in dist/)
 npm run preview # Preview production build locally
-npm test        # Test the article sync script
+npm test        # Test the article sync, page titles and dates
 ```
 
 ## Updating Content

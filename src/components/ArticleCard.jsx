@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BookOpen, PlayCircle } from 'lucide-react';
 import { pillarStyles } from '../data/content';
+import { formatDate } from '../utils/formatDate';
 
 /**
  * ArticleCard — Shared article card used by ContentFeed, ArticlesPage, and
@@ -45,7 +46,7 @@ function ArticleCard({ item, isTeaser = false, extraClassName = '' }) {
       {/* Footer: date + arrow */}
       <div className="flex items-center justify-between pt-2 border-t border-stone/10">
         <span className="font-data text-xs text-stone">
-          {new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          {formatDate(item.date, 'short')}
         </span>
         <ArrowUpRight className="w-4 h-4 text-stone group-hover:text-bronze transition-colors" />
       </div>

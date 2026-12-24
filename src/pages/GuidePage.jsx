@@ -42,7 +42,8 @@ function GuidePage() {
   return (
     <>
       <Helmet>
-        <title>{guide.title} | Financial Literacy | The Tactical Generalist</title>
+        {/* One text string, not {value} plus text: React 19 blanks a title made of several pieces. */}
+        <title>{`${guide.title} | Financial Literacy | The Tactical Generalist`}</title>
         <meta name="description" content={guide.metaDescription} />
         <meta property="og:title" content={guide.title} />
         <meta property="og:description" content={guide.metaDescription} />

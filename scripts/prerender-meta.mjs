@@ -40,7 +40,19 @@ function setTitle(html, title) {
 
 function setMetaContent(html, matchAttr, content) {
   const re = new RegExp(`(<meta[^>]*${matchAttr}[^>]*content=")[^"]*(")`, 'i');
+  // Without this, a tag renamed or removed in index.html would be skipped without any warning.
+  if (!re.test(html)) throw new Error(`index.html has no <meta ${matchAttr}> tag to fill in`);
   return html.replace(re, (_match, open, close) => `${open}${escapeHtml(content)}${close}`);
+}
+
+// The description Google shows, plus the title and description in link previews.
+// Facebook, LinkedIn and messaging apps read the og: tags; X reads the twitter: ones.
+function setDescriptions(html, title, description) {
+  html = setMetaContent(html, 'name="description"', description);
+  html = setMetaContent(html, 'property="og:title"', title);
+  html = setMetaContent(html, 'property="og:description"', description);
+  html = setMetaContent(html, 'name="twitter:title"', title);
+  return setMetaContent(html, 'name="twitter:description"', description);
 }
 
 // Point the page's "official address" tags at the page itself. index.html carries the
@@ -83,9 +95,7 @@ let count = 0;
 for (const article of latestContent) {
   let html = baseHtml;
   html = setTitle(html, `${article.title} | The Tactical Generalist`);
-  html = setMetaContent(html, 'name="description"', article.metaDescription);
-  html = setMetaContent(html, 'property="og:title"', article.title);
-  html = setMetaContent(html, 'property="og:description"', article.metaDescription);
+  html = setDescriptions(html, article.title, article.metaDescription);
   html = insertBeforeHeadClose(
     html,
     `<meta name="keywords" content="${escapeHtml(article.keywords.join(', '))}" />\n` +
@@ -106,7 +116,7 @@ for (const article of latestContent) {
 for (const pillar of Object.keys(pillarStyles)) {
   let html = baseHtml;
   html = setTitle(html, `${pillarStyles[pillar].label} Articles | The Tactical Generalist`);
-  html = setMetaContent(html, 'name="description"', pillarDescriptions[pillar]);
+  html = setDescriptions(html, `${pillarStyles[pillar].label} Articles`, pillarDescriptions[pillar]);
   writeRoute(`articles/${pillar}`, html);
   count++;
 }
@@ -115,9 +125,9 @@ for (const pillar of Object.keys(pillarStyles)) {
 {
   let html = baseHtml;
   html = setTitle(html, 'All Articles | The Tactical Generalist');
-  html = setMetaContent(
+  html = setDescriptions(
     html,
-    'name="description"',
+    'All Articles',
     'Browse all articles from The Tactical Generalist — life lessons and observations on finance, career, life skills, mindset, and everything in between.'
   );
   writeRoute('articles', html);
@@ -131,9 +141,7 @@ const finishedGuides = guides.filter((guide) => guide.blocks);
 for (const guide of finishedGuides) {
   let html = baseHtml;
   html = setTitle(html, `${guide.title} | Financial Literacy | The Tactical Generalist`);
-  html = setMetaContent(html, 'name="description"', guide.metaDescription);
-  html = setMetaContent(html, 'property="og:title"', guide.title);
-  html = setMetaContent(html, 'property="og:description"', guide.metaDescription);
+  html = setDescriptions(html, guide.title, guide.metaDescription);
   html = insertBeforeHeadClose(
     html,
     `<script type="application/ld+json">${JSON.stringify({
@@ -152,9 +160,9 @@ for (const guide of finishedGuides) {
 {
   let html = baseHtml;
   html = setTitle(html, 'Financial Literacy | The Tactical Generalist');
-  html = setMetaContent(
+  html = setDescriptions(
     html,
-    'name="description"',
+    'Financial Literacy | The Tactical Generalist',
     'How we got here: a set of plain, mechanics-first guides on the decisions that come up when planning for retirement.'
   );
   writeRoute('financial-literacy', html);

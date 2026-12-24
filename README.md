@@ -115,4 +115,4 @@ This is a static site. The `dist/` folder can be deployed to any static host:
 
 ## Known TODOs
 
-- **Platform URLs**: Twitter/X link is a placeholder — update when account is confirmed.
+- **X account**: none is listed on the site. If you set one up, add `<meta name="twitter:site" content="@handle" />` to `index.html`.

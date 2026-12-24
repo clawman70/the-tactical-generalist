@@ -21,9 +21,22 @@ npm install
 npm run dev     # Start dev server (localhost:5173)
 npm run build   # Build for production (output in dist/)
 npm run preview # Preview production build locally
+npm test        # Test the article sync script
 ```
 
 ## Updating Content
+
+### Adding new Substack articles
+
+Ask Claude to "run the tactical generalist sync". It uses `scripts/sync-articles.mjs`, which works in three steps:
+
+1. **`plan`** finds Substack articles that aren't on the site, downloads their text, and creates a form with blanks for the parts that need judgment (pillar, description, keywords, search summary).
+2. **`apply`** adds the articles to `src/data/content.js` and gives full text to any that aged out of the recent 10. It checks that every existing article is unchanged; if anything looks wrong, it stops without touching the file.
+3. **`check`** runs after `npm run build` and confirms every article has valid data, a sitemap entry and a built page.
+
+Recipes and video posts are skipped on purpose. The skip list is `SKIP_SLUGS` at the top of the script.
+
+### Editing by hand
 
 To update the "Latest Content" section on the homepage, edit the data array in:
 
@@ -58,8 +71,8 @@ Which bucket an article falls into is **computed automatically** (see `getRecent
 in `content.js`) by sorting all articles by date — nothing needs to be flagged by hand.
 As new articles get added, older ones age out of the "recent 10" window on their own.
 The `tactical-generalist-sync` skill handles backfilling the `content` field the moment
-an article ages out, using `scripts/fetch-article-content.mjs` to pull the verbatim
-article body from Substack.
+an article ages out. It runs `scripts/sync-articles.mjs`, which uses
+`scripts/fetch-article-content.mjs` to pull the verbatim article body from Substack.
 
 ## Project Structure
 
